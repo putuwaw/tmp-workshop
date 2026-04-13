@@ -1,0 +1,25 @@
+{
+  "mcpServers": {
+    "context7": {
+      "httpUrl": "https://mcp.context7.com/mcp",
+      "headers": {
+        "Accept": "application/json, text/event-stream"
+      }
+    }
+  },
+  "hooks": {
+    "AfterTool": [
+      {
+        "matcher": "write_file|replace",
+        "hooks": [
+          {
+            "name": "format-backend",
+            "type": "command",
+            "command": "$GEMINI_PROJECT_DIR/.gemini/hooks/format-backend.sh",
+            "description": "Runs golangci-lint on the backend directory after files are modified."
+          }
+        ]
+      }
+    ]
+  }
+}

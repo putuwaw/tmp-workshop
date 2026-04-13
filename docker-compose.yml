@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:17
+    container_name: postgres_db
+    restart: unless-stopped
+    env_file:
+      - path: ./backend/.env
+        required: true
+    ports:
+      - 5432:5432
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+    container_name: go_backend
+    restart: unless-stopped
+    depends_on:
+      - db
+    env_file:
+      - path: ./backend/.env
+        required: true
+    ports:
+      - 8080:8080
+
+  frontend:
+    build:
+      context: ./app
+    container_name: rails_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      - BACKEND_URL=http://backend:8080
+      - RAILS_ENV=production
+      - RAILS_SERVE_STATIC_FILES=true
+      - SECRET_KEY_BASE_DUMMY=1
+    ports:
+      - 3000:80
+    volumes:
+      - rails_storage:/rails/storage
+
+volumes:
+  postgres_data:
+  rails_storage:
