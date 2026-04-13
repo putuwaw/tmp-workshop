@@ -1,0 +1,62 @@
+<div class="card" style="border-left: 4px solid var(--primary);">
+  <h2 style="font-size: 1.5rem; margin-bottom: 0.5rem;">Upload CSV File</h2>
+  <p style="color: var(--text-muted); margin-bottom: 2rem;">Select a CSV file containing transactions to upload and process to the backend.</p>
+  
+  <%= form_with url: upload_dashboard_index_path, multipart: true, local: true do |f| %>
+    <div style="display: flex; gap: 1rem; align-items: flex-end;">
+      <div class="form-group" style="margin-bottom: 0; flex-grow: 1;">
+        <%= f.label :file, "CSV File", style: "font-size: 0.875rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;" %>
+        <%= f.file_field :file, accept: ".csv", class: "form-control" %>
+      </div>
+      <%= f.submit "Upload and Process", class: "btn" %>
+    </div>
+  <% end %>
+</div>
+
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2rem;">
+    <h2 style="font-size: 1.5rem;">Recent Transactions</h2>
+    <span style="background: #eef2ff; color: var(--primary); padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.875rem; font-weight: 600;">
+      <%= pluralize(@transactions.count, "Transaction") %>
+    </span>
+  </div>
+
+  <% if @transactions.any? %>
+    <div style="overflow-x: auto; margin: 0 -2.5rem;">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Date</th>
+            <th>Agent</th>
+            <th>Category</th>
+            <th>Operator</th>
+            <th>Amount</th>
+            <th>Method</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @transactions.each do |t| %>
+            <tr style="transition: background-color 0.1s;">
+              <td style="font-family: monospace; font-size: 0.875rem; color: var(--text-muted);"><%= t["transaction_id"] %></td>
+              <td style="white-space: nowrap;"><%= DateTime.parse(t["timestamp"]).strftime("%b %d, %H:%M") %></td>
+              <td><%= t["agent_id"] %></td>
+              <td>
+                <span style="background: #f1f5f9; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.875rem;">
+                  <%= t["product_category"] %>
+                </span>
+              </td>
+              <td style="font-weight: 500;"><%= t["operator"] %></td>
+              <td style="font-weight: 600; color: var(--primary);"><%= number_to_currency(t["amount"], unit: "Rp ", precision: 0) %></td>
+              <td><%= t["payment_method"] %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div style="text-align: center; padding: 3rem; color: var(--text-muted);">
+      <p>No transactions found. Upload a CSV to get started.</p>
+    </div>
+  <% end %>
+</div>

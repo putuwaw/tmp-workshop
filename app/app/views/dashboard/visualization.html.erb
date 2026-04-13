@@ -1,0 +1,45 @@
+<h1 style="margin-bottom: 2rem;">Data Visualization</h1>
+
+<div class="card">
+  <div class="visualization-grid">
+    <div class="stat-card">
+      <h3 style="color: var(--text-muted); font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1.5rem;">Overall Summary</h3>
+      
+      <div style="margin-bottom: 2rem;">
+        <div class="stat-value" style="color: var(--primary);">
+          <%= number_with_delimiter(@total_transactions) %>
+        </div>
+        <div class="stat-label">Total Transactions</div>
+      </div>
+      
+      <div>
+        <div class="stat-value" style="color: var(--success);">
+          <%= number_to_currency(@total_revenue, unit: "IDR ", precision: 0) %>
+        </div>
+        <div class="stat-label">Total Revenue</div>
+      </div>
+    </div>
+    
+    <div>
+      <h3 style="color: var(--text-muted); font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem;">Transaction Volume Trend</h3>
+      <%= area_chart @daily_counts, height: "240px", colors: ["#0c45e1"], library: { hAxis: { gridlines: { color: 'transparent' } }, vAxis: { gridlines: { color: '#f1f5f9' } } } %>
+    </div>
+  </div>
+</div>
+
+<div class="visualization-grid">
+  <div class="card">
+    <h3 style="color: var(--text-muted); font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1.5rem;">Revenue Distribution by Category</h3>
+    <%= pie_chart @category_revenue, donut: true, legend: "bottom", prefix: "IDR ", thousands: ",", colors: ["#0c45e1", "#00d084", "#cf2e2e", "#fcb900", "#9b51e0"] %>
+  </div>
+
+  <div class="card">
+    <h3 style="color: var(--text-muted); font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1.5rem;">Market Share by Operator (Volume)</h3>
+    <%= pie_chart @operator_market_share, legend: "bottom", colors: ["#0c45e1", "#00d084", "#cf2e2e", "#fcb900", "#9b51e0"] %>
+  </div>
+</div>
+
+<div class="card">
+  <h3 style="color: var(--text-muted); font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1.5rem;">Daily Revenue Growth</h3>
+  <%= line_chart @daily_revenue, height: "300px", colors: ["#00d084"], prefix: "IDR ", thousands: ",", points: true, curve: false, library: { vAxis: { gridlines: { color: '#f1f5f9' } } } %>
+</div>

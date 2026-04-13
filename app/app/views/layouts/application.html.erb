@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>CSV Processor</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%# Use Chartkick from CDN for simplicity in this setup %>
+    <script src="https://cdn.jsdelivr.net/npm/chartkick@5.0.1/dist/chartkick.min.js"></script>
+    <script src="https://www.gstatic.com/charts/loader.js"></script>
+
+    <%= stylesheet_link_tag :application, "data-turbo-track": "reload" %>
+  </head>
+
+  <body>
+    <% unless controller_name == 'sessions' && action_name == 'new' %>
+      <nav>
+        <div class="nav-content">
+          <%= link_to root_path, class: "logo" do %>
+            <img src="https://fazz.com/wp-content/uploads/2024/08/fazz.png" alt="Fazz">
+            <span>Processor</span>
+          <% end %>
+          <div class="nav-links">
+            <% if logged_in? %>
+              <%= link_to "Dashboard", root_path %>
+              <%= link_to "Visualization", visualization_dashboard_index_path %>
+              <%= button_to "Logout", logout_path, method: :delete, class: "btn-logout" %>
+            <% else %>
+              <%= link_to "Login", login_path %>
+            <% end %>
+          </div>
+        </div>
+      </nav>
+    <% end %>
+
+    <div class="container">
+      <% flash.each do |type, message| %>
+        <div class="alert alert-<%= type %>">
+          <%= message %>
+        </div>
+      <% end %>
+
+      <%= yield %>
+    </div>
+  </body>
+</html>
