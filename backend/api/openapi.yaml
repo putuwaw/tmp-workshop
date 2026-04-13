@@ -1,0 +1,257 @@
+openapi: 3.0.0
+info:
+  title: CSV File Processor API
+  description: Backend API for uploading CSV transactions, authentication, and data visualization.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          example: user@example.com
+        password:
+          type: string
+          format: password
+          example: password123
+
+    LoginResponse:
+      type: object
+      properties:
+        access_token:
+          type: string
+        refresh_token:
+          type: string
+
+    Transaction:
+      type: object
+      properties:
+        id:
+          type: integer
+        transaction_id:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        agent_id:
+          type: string
+        product_category:
+          type: string
+        operator:
+          type: string
+        target_number:
+          type: string
+        amount:
+          type: number
+          format: float
+        payment_method:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    VisualizationData:
+      type: object
+      properties:
+        total_transactions:
+          type: integer
+        total_revenue:
+          type: number
+          format: float
+        revenue_by_category:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryRevenue'
+        market_share_by_operator:
+          type: array
+          items:
+            $ref: '#/components/schemas/OperatorMarketShare'
+        daily_volume:
+          type: array
+          items:
+            $ref: '#/components/schemas/DailyVolume'
+
+    CategoryRevenue:
+      type: object
+      properties:
+        category:
+          type: string
+        revenue:
+          type: number
+          format: float
+
+    OperatorMarketShare:
+      type: object
+      properties:
+        operator:
+          type: string
+        count:
+          type: integer
+
+    DailyVolume:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        count:
+          type: integer
+        total:
+          type: number
+          format: float
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+
+    Message:
+      type: object
+      properties:
+        message:
+          type: string
+
+paths:
+  /ping:
+    get:
+      summary: Health check endpoint
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+
+  /login:
+    post:
+      summary: Authenticate user and receive tokens
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Successful login
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /refresh:
+    post:
+      summary: Refresh access token using refresh token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - refresh_token
+              properties:
+                refresh_token:
+                  type: string
+      responses:
+        '200':
+          description: Successful refresh
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access_token:
+                    type: string
+        '401':
+          description: Invalid or expired refresh token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/upload:
+    post:
+      summary: Upload a CSV file containing transactions
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: CSV processed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/transactions:
+    get:
+      summary: Get all processed transactions
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Transaction'
+        '401':
+          description: Unauthorized
+
+  /api/visualization:
+    get:
+      summary: Get aggregated data for visualization
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Visualization data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisualizationData'
+        '401':
+          description: Unauthorized
